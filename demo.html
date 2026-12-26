@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Support Chatbot — Live Demo</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+      color: #0f172a;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .demo-hero {
+      max-width: 680px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 36px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+    }
+    .demo-badge {
+      display: inline-block;
+      background: #dbeafe;
+      color: #1d4ed8;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .demo-hero h1 { margin: 0 0 12px; font-size: 28px; }
+    .demo-hero p { margin: 0 0 16px; color: #475569; line-height: 1.6; }
+    .demo-hero ul { margin: 0; padding-left: 20px; color: #334155; line-height: 1.8; }
+  </style>
+</head>
+<body>
+  <main class="demo-hero">
+    <span class="demo-badge">Live Widget Demo</span>
+    <h1>AI Customer Support Chatbot</h1>
+    <p>Click the floating avatar in the bottom-right corner to test real-time SSE streaming, BM25 knowledge retrieval, voice input/output, feedback, and lead capture.</p>
+    <ul>
+      <li><strong>Zero-token shortcuts:</strong> Greetings, FAQ cache, and off-topic cutoff</li>
+      <li><strong>Voice ready:</strong> Mic input (🎤) and Indian English voice toggle (🔊)</li>
+      <li><strong>Embeddable:</strong> Copy <code>widget.html</code> into any website before <code>&lt;/body&gt;</code></li>
+    </ul>
+  </main>
+
+<!-- AI Customer Support Widget -->
+<div id="asw-root">
+  <div id="asw-window" class="asw-hidden" role="dialog" aria-label="Customer Support Chat">
+    <div class="asw-header">
+      <div class="asw-title">
+        <span class="asw-dot"></span>
+        <span>Support Assistant</span>
+      </div>
+      <div class="asw-header-actions">
+        <button id="asw-voice-toggle" type="button" title="Toggle voice replies" aria-label="Toggle voice replies">🔇</button>
+        <button id="asw-lead-toggle" type="button">Contact / Leave Info</button>
+        <button id="asw-close" type="button" aria-label="Close chat">&times;</button>
+      </div>
+    </div>
+
+    <form id="asw-lead-form" class="asw-hidden">
+      <div class="asw-lead-title">Leave your details and we'll follow up:</div>
+      <input id="asw-lead-name" type="text" placeholder="Your name *" required />
+      <input id="asw-lead-email" type="email" placeholder="Your email *" required />
+      <textarea id="asw-lead-notes" rows="2" placeholder="How can we help?"></textarea>
+      <div class="asw-lead-footer">
+        <button type="submit" id="asw-lead-submit">Send Info</button>
+        <span id="asw-lead-status"></span>
+      </div>
+    </form>
+
+    <div id="asw-messages">
+      <div class="asw-msg asw-bot">Hi! Ask me anything about Ansh Gupta.</div>
+      <div id="asw-chips" class="asw-chips">
+        <button type="button" class="asw-chip" data-q="What services or skills do you offer?">Services &amp; Skills</button>
+        <button type="button" class="asw-chip" data-q="Tell me about your key projects.">Projects</button>
+        <button type="button" class="asw-chip" data-q="How can I contact Ansh?">Contact Info</button>
+      </div>
+    </div>
+
+    <form id="asw-chat-form">
+      <button id="asw-mic" type="button" title="Speak your question" aria-label="Voice input">🎤</button>
+      <input id="asw-input" type="text" placeholder="Type or speak your question..." autocomplete="off" required />
+      <button id="asw-send" type="submit">Send</button>
+    </form>
+  </div>
+
+  <button id="asw-toggle" aria-label="Open support chat" title="Chat with us">
+    <span class="asw-greeting" id="asw-greeting">Hey! How can I help you?</span>
+    <video id="asw-avatar" autoplay muted playsinline disablepictureinpicture controlslist="nodownload noplaybackrate nofullscreen" preload="auto" aria-label="Animated support assistant">
+      <source id="asw-avatar-source" src="./assets/avatar.webm" type="video/webm">
+      Your browser does not support video.
+    </video>
+  </button>
+</div>
+
+<style>
+  #asw-root {
+    --asw-primary: #2563eb;
+    --asw-primary-hover: #1d4ed8;
+    --asw-bg: #ffffff;
+    --asw-surface: #f3f4f6;
+    --asw-border: #e5e7eb;
+    --asw-text: #111827;
+    --asw-muted: #6b7280;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 999999;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+  }
+
+  #asw-root * {
+    box-sizing: border-box;
+  }
+
+  .asw-hidden {
+    display: none !important;
+  }
+
+  #asw-toggle {
+    position: relative;
+    width: 116px;
+    height: 174px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--asw-text);
+    cursor: pointer;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    box-shadow: none;
+    transition: transform 0.2s ease;
+  }
+
+  #asw-toggle:hover {
+    background: transparent;
+    transform: translateY(-5px);
+  }
+
+  #asw-avatar {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: bottom center;
+    background: transparent;
+    pointer-events: none;
+    filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.18));
+    animation: asw-avatar-enter 0.8s ease-out both, asw-avatar-float 3s ease-in-out 0.8s infinite;
+    transform-origin: bottom center;
+  }
+
+  .asw-greeting {
+    position: absolute;
+    right: 88px;
+    bottom: 105px;
+    width: max-content;
+    max-width: 210px;
+    padding: 10px 14px;
+    border-radius: 14px 14px 4px 14px;
+    background: #fff;
+    color: #172033;
+    border: 1px solid #e5e7eb;
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.12);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.35;
+    animation: asw-greeting-enter 0.5s 0.6s both;
+    pointer-events: none;
+  }
+
+  @keyframes asw-avatar-enter {
+    from { opacity: 0; transform: translateY(70px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes asw-avatar-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+  }
+
+  @keyframes asw-greeting-enter {
+    from { opacity: 0; transform: translateY(8px) scale(0.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  @keyframes asw-window-enter {
+    from { opacity: 0; transform: translateY(12px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  @keyframes asw-blink {
+    0%, 80%, 100% { opacity: 0.25; }
+    40% { opacity: 1; }
+  }
+
+  @media (max-width: 480px) {
+    #asw-root { right: 12px; bottom: 12px; }
+    #asw-toggle { width: 92px; height: 142px; }
+    .asw-greeting { right: 72px; bottom: 88px; max-width: 175px; font-size: 12px; }
+  }
+
+  #asw-window {
+    width: 360px;
+    max-width: calc(100vw - 24px);
+    height: 500px;
+    max-height: calc(100vh - 48px);
+    background: var(--asw-bg);
+    border: 1px solid var(--asw-border);
+    border-radius: 14px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.16);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: asw-window-enter 0.2s ease-out;
+  }
+
+  .asw-header {
+    background: var(--asw-primary);
+    color: #fff;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .asw-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    font-size: 14px;
+  }
+
+  .asw-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #4ade80;
+  }
+
+  .asw-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  #asw-voice-toggle {
+    background: rgba(255, 255, 255, 0.18);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 6px;
+    padding: 3px 6px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  #asw-lead-toggle {
+    background: rgba(255, 255, 255, 0.18);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 11px;
+    cursor: pointer;
+  }
+
+  #asw-lead-toggle:hover,
+  #asw-voice-toggle:hover {
+    background: rgba(255, 255, 255, 0.28);
+  }
+
+  #asw-close {
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 4px;
+  }
+
+  #asw-lead-form {
+    background: #f8fafc;
+    border-bottom: 1px solid var(--asw-border);
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .asw-lead-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--asw-text);
+  }
+
+  #asw-lead-form input,
+  #asw-lead-form textarea {
+    width: 100%;
+    padding: 7px 9px;
+    border: 1px solid var(--asw-border);
+    border-radius: 6px;
+    font-size: 13px;
+    font-family: inherit;
+    background: #ffffff;
+    color: var(--asw-text);
+    resize: none;
+  }
+
+  .asw-lead-footer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  #asw-lead-submit {
+    background: var(--asw-primary);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  #asw-lead-status {
+    font-size: 11px;
+    color: var(--asw-muted);
+  }
+
+  #asw-messages {
+    flex: 1;
+    padding: 12px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: var(--asw-bg);
+  }
+
+  .asw-msg {
+    max-width: 82%;
+    padding: 9px 12px;
+    border-radius: 12px;
+    font-size: 13px;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+  }
+
+  .asw-bot {
+    align-self: flex-start;
+    background: var(--asw-surface);
+    color: var(--asw-text);
+    border-bottom-left-radius: 4px;
+  }
+
+  .asw-bot a {
+    color: var(--asw-primary);
+    text-decoration: underline;
+    word-break: break-all;
+  }
+
+  .asw-user {
+    align-self: flex-end;
+    background: var(--asw-primary);
+    color: #fff;
+    border-bottom-right-radius: 4px;
+  }
+
+  .asw-feedback {
+    align-self: flex-start;
+    display: flex;
+    gap: 6px;
+    margin-top: -4px;
+    margin-bottom: 2px;
+  }
+
+  .asw-fb-btn {
+    background: transparent;
+    border: 1px solid var(--asw-border);
+    border-radius: 6px;
+    padding: 2px 6px;
+    font-size: 11px;
+    cursor: pointer;
+    color: var(--asw-muted);
+  }
+
+  .asw-fb-btn:hover {
+    background: var(--asw-surface);
+  }
+
+  .asw-fb-btn.asw-fb-active {
+    border-color: var(--asw-primary);
+    background: #eff6ff;
+  }
+
+  .asw-typing {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 12px 14px;
+  }
+
+  .asw-typing span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--asw-muted);
+    animation: asw-blink 1.2s infinite ease-in-out;
+  }
+
+  .asw-typing span:nth-child(2) { animation-delay: 0.2s; }
+  .asw-typing span:nth-child(3) { animation-delay: 0.4s; }
+
+  .asw-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 2px;
+  }
+
+  .asw-chip {
+    background: #eff6ff;
+    color: var(--asw-primary);
+    border: 1px solid #bfdbfe;
+    border-radius: 999px;
+    padding: 5px 10px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+
+  .asw-chip:hover {
+    background: #dbeafe;
+  }
+
+  #asw-chat-form {
+    display: flex;
+    gap: 6px;
+    padding: 10px 12px;
+    border-top: 1px solid var(--asw-border);
+    background: var(--asw-bg);
+  }
+
+  #asw-mic {
+    background: var(--asw-surface);
+    color: var(--asw-text);
+    border: 1px solid var(--asw-border);
+    border-radius: 8px;
+    padding: 0 10px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  #asw-mic.asw-listening {
+    background: #fee2e2;
+    border-color: #ef4444;
+  }
+
+  #asw-input {
+    flex: 1;
+    padding: 8px 10px;
+    border: 1px solid var(--asw-border);
+    border-radius: 8px;
+    font-size: 14px;
+    background: #ffffff;
+    color: var(--asw-text);
+    outline: none;
+  }
+
+  #asw-input:focus {
+    border-color: var(--asw-primary);
+  }
+
+  #asw-send {
+    background: var(--asw-primary);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  #asw-send:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+</style>
+
+<script>
+  (() => {
+    // =========================================================
+    // ======================= CONFIGURATION ===================
+    // Backend base URL. Replace with your deployed API URL in production.
+    const API_URL = "http://localhost:8000";
+
+    // Path to your animated avatar video (MP4 or WebM).
+    // On a live multi-page site, use "/assets/avatar.webm" or full "https://..." URL.
+    const AVATAR_VIDEO_PATH = "./assets/avatar.webm";
+
+    // Greeting displayed beside the avatar.
+    const AVATAR_GREETING = "Hey! How can I help you?";
+    // =========================================================
+
+    const STORAGE_KEY = "asw_chat_history";
+    const chatHistory = (() => {
+      try {
+        return JSON.parse(sessionStorage.getItem(STORAGE_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    })();
+
+    let voiceRepliesEnabled = false;
+
+    const toggleBtn = document.getElementById("asw-toggle");
+    const avatarVideo = document.getElementById("asw-avatar");
+    const avatarSource = document.getElementById("asw-avatar-source");
+    const greetingEl = document.getElementById("asw-greeting");
+
+    avatarSource.src = AVATAR_VIDEO_PATH;
+    greetingEl.textContent = AVATAR_GREETING;
+    avatarVideo.load();
+
+    avatarVideo.addEventListener("error", () => {
+      console.error("Avatar video could not be loaded. Check AVATAR_VIDEO_PATH:", AVATAR_VIDEO_PATH);
+    });
+
+    const chatWindow = document.getElementById("asw-window");
+    const closeBtn = document.getElementById("asw-close");
+    const voiceToggleBtn = document.getElementById("asw-voice-toggle");
+    const messagesEl = document.getElementById("asw-messages");
+    const chipsEl = document.getElementById("asw-chips");
+    const chatForm = document.getElementById("asw-chat-form");
+    const micBtn = document.getElementById("asw-mic");
+    const inputEl = document.getElementById("asw-input");
+    const sendBtn = document.getElementById("asw-send");
+
+    const leadToggleBtn = document.getElementById("asw-lead-toggle");
+    const leadForm = document.getElementById("asw-lead-form");
+    const leadStatus = document.getElementById("asw-lead-status");
+    const leadSubmitBtn = document.getElementById("asw-lead-submit");
+
+    const scrollToBottom = () => {
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    };
+
+    const escapeHtml = (str) =>
+      str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+
+    const formatBotHtml = (raw) => {
+      let html = escapeHtml(raw);
+      html = html.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+      html = html.replace(
+        /(https?:\/\/[^\s<]+)/g,
+        '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>'
+      );
+      return html;
+    };
+
+    const saveHistory = () => {
+      try {
+        sessionStorage.setItem(STORAGE_KEY, JSON.stringify(chatHistory.slice(-20)));
+      } catch {
+        // Ignore storage quota errors
+      }
+    };
+
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.getVoices();
+    }
+
+    const speakText = (text) => {
+      if (!voiceRepliesEnabled || !("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text.replace(/\*\*/g, ""));
+      const voices = window.speechSynthesis.getVoices();
+      const preferredVoice =
+        voices.find((v) => /neerja|prabhat|india/i.test(v.name) && /natural/i.test(v.name)) ||
+        voices.find((v) => /en[-_]in/i.test(v.lang) && /natural|google/i.test(v.name)) ||
+        voices.find((v) => /en[-_]in/i.test(v.lang)) ||
+        voices.find((v) => /natural|google/i.test(v.name));
+      if (preferredVoice) utterance.voice = preferredVoice;
+      utterance.lang = preferredVoice ? preferredVoice.lang : "en-IN";
+      utterance.rate = 1.0;
+      utterance.pitch = 1.0;
+      window.speechSynthesis.speak(utterance);
+    };
+
+    const addFeedbackButtons = (question, answer) => {
+      const row = document.createElement("div");
+      row.className = "asw-feedback";
+      ["up", "down"].forEach((rating) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "asw-fb-btn";
+        btn.textContent = rating === "up" ? "👍" : "👎";
+        btn.addEventListener("click", async () => {
+          row.querySelectorAll(".asw-fb-btn").forEach((b) => (b.disabled = true));
+          btn.classList.add("asw-fb-active");
+          try {
+            await fetch(`${API_URL}/feedback`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ question, answer, rating }),
+            });
+          } catch {
+            // Best-effort feedback logging
+          }
+        });
+        row.appendChild(btn);
+      });
+      messagesEl.appendChild(row);
+      scrollToBottom();
+    };
+
+    const appendMessage = (role, text = "", isTyping = false) => {
+      const div = document.createElement("div");
+      div.className = `asw-msg ${role === "user" ? "asw-user" : "asw-bot"}`;
+      if (isTyping) {
+        div.classList.add("asw-typing");
+        div.innerHTML = "<span></span><span></span><span></span>";
+      } else if (role === "assistant") {
+        div.innerHTML = formatBotHtml(text);
+      } else {
+        div.textContent = text;
+      }
+      messagesEl.appendChild(div);
+      scrollToBottom();
+      return div;
+    };
+
+    // Restore saved messages from sessionStorage
+    if (chatHistory.length > 0) {
+      if (chipsEl) chipsEl.classList.add("asw-hidden");
+      for (const item of chatHistory) {
+        appendMessage(item.role, item.text);
+      }
+    }
+
+    const openChat = () => {
+      chatWindow.classList.remove("asw-hidden");
+      toggleBtn.classList.add("asw-hidden");
+      scrollToBottom();
+      inputEl.focus();
+    };
+
+    const closeChat = () => {
+      chatWindow.classList.add("asw-hidden");
+      toggleBtn.classList.remove("asw-hidden");
+    };
+
+    toggleBtn.addEventListener("click", openChat);
+    closeBtn.addEventListener("click", closeChat);
+
+    voiceToggleBtn.addEventListener("click", () => {
+      voiceRepliesEnabled = !voiceRepliesEnabled;
+      voiceToggleBtn.textContent = voiceRepliesEnabled ? "🔊" : "🔇";
+      if (!voiceRepliesEnabled && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    });
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRecognition) {
+      const recognition = new SpeechRecognition();
+      recognition.interimResults = false;
+      recognition.onstart = () => micBtn.classList.add("asw-listening");
+      recognition.onend = () => micBtn.classList.remove("asw-listening");
+      recognition.onresult = (event) => {
+        const transcript = event.results[0]?.[0]?.transcript?.trim();
+        if (transcript) {
+          inputEl.value = transcript;
+          sendMessage(transcript);
+          inputEl.value = "";
+        }
+      };
+      micBtn.addEventListener("click", () => recognition.start());
+    } else {
+      micBtn.classList.add("asw-hidden");
+    }
+
+    leadToggleBtn.addEventListener("click", () => {
+      leadForm.classList.toggle("asw-hidden");
+    });
+
+    leadForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      leadSubmitBtn.disabled = true;
+      leadStatus.textContent = "Sending...";
+
+      const payload = {
+        name: document.getElementById("asw-lead-name").value,
+        email: document.getElementById("asw-lead-email").value,
+        notes: document.getElementById("asw-lead-notes").value,
+      };
+
+      try {
+        const res = await fetch(`${API_URL}/lead`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Submission failed");
+
+        leadStatus.textContent = "Saved! We'll be in touch.";
+        leadForm.reset();
+        setTimeout(() => {
+          leadForm.classList.add("asw-hidden");
+          leadStatus.textContent = "";
+        }, 1500);
+      } catch (err) {
+        leadStatus.textContent = err.message || "Error saving info.";
+      } finally {
+        leadSubmitBtn.disabled = false;
+      }
+    });
+
+    const sendMessage = async (message) => {
+      if (!message) return;
+      if (chipsEl) chipsEl.classList.add("asw-hidden");
+
+      sendBtn.disabled = true;
+      appendMessage("user", message);
+      const botBubble = appendMessage("assistant", "", true);
+
+      try {
+        const res = await fetch(`${API_URL}/chat`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message, history: chatHistory }),
+        });
+
+        if (!res.ok || !res.body) {
+          throw new Error(res.status === 429 ? "Too many messages. Please wait a moment." : "Failed to connect.");
+        }
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let sseBuffer = "";
+        let fullReply = "";
+        let started = false;
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          sseBuffer += decoder.decode(value, { stream: true });
+
+          const events = sseBuffer.split("\n\n");
+          sseBuffer = events.pop() || "";
+
+          for (const rawEvent of events) {
+            const line = rawEvent.split("\n").find((l) => l.startsWith("data: "));
+            if (!line) continue;
+
+            let payload;
+            try {
+              payload = JSON.parse(line.slice(6));
+            } catch {
+              continue;
+            }
+
+            if (payload.type === "delta" && payload.text) {
+              if (!started) {
+                started = true;
+                botBubble.classList.remove("asw-typing");
+              }
+              fullReply += payload.text;
+              botBubble.innerHTML = formatBotHtml(fullReply);
+              scrollToBottom();
+            } else if (payload.type === "action" && payload.action === "open_lead_form") {
+              leadForm.classList.remove("asw-hidden");
+            }
+          }
+        }
+
+        if (!started) {
+          botBubble.classList.remove("asw-typing");
+          botBubble.textContent = "Sorry, I didn't receive a response. Please try again.";
+          return;
+        }
+
+        chatHistory.push({ role: "user", text: message });
+        chatHistory.push({ role: "assistant", text: fullReply });
+        saveHistory();
+        addFeedbackButtons(message, fullReply);
+        speakText(fullReply);
+      } catch (err) {
+        botBubble.classList.remove("asw-typing");
+        botBubble.textContent = err.message || "Sorry, I couldn't reach the server. Please try again.";
+      } finally {
+        sendBtn.disabled = false;
+        inputEl.focus();
+      }
+    };
+
+    if (chipsEl) {
+      chipsEl.addEventListener("click", (e) => {
+        const chip = e.target.closest(".asw-chip");
+        if (!chip) return;
+        sendMessage(chip.dataset.q || chip.textContent.trim());
+      });
+    }
+
+    chatForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const message = inputEl.value.trim();
+      if (!message) return;
+      inputEl.value = "";
+      sendMessage(message);
+    });
+  })();
+</script>
+</body>
+</html>
