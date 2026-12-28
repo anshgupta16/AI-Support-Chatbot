@@ -137,7 +137,7 @@ def init_db() -> None:
         conn.commit()
 
 
-def chunk_text(text: str, max_chars: int = 450) -> list[str]:
+def chunk_text(text: str, max_chars: int = 800) -> list[str]:
     paragraphs = [p.strip() for p in text.split("\n\n") if p.strip()]
     chunks: list[str] = []
     current = ""
@@ -191,12 +191,16 @@ def retrieve_hybrid_context(query: str, top_k: int = 2) -> tuple[str, float]:
     n_docs = len(KNOWLEDGE_CHUNKS)
     scored: list[tuple[float, str]] = []
     for chunk, counts in zip(KNOWLEDGE_CHUNKS, doc_tokens_list):
+        first_line = chunk["text"].splitlines()[0].lower() if chunk["text"] else ""
+        heading_tokens = set(tokenize(first_line))
         score = 0.0
         for tok in q_tokens:
             tf = counts.get(tok, 0)
             if tf > 0:
                 idf = math.log(1 + (n_docs - doc_freq[tok] + 0.5) / (doc_freq[tok] + 0.5))
                 score += (1 + math.log(tf)) * idf
+            if tok in heading_tokens:
+                score += 2.5
         scored.append((score, chunk["text"]))
 
     scored.sort(key=lambda item: item[0], reverse=True)

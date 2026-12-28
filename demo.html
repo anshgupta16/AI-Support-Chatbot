@@ -539,6 +539,8 @@
     // =========================================================
 
     const STORAGE_KEY = "asw_chat_history";
+    // Pre-warm backend on page load (helps free-tier hosts wake up before user chats)
+    fetch(`${API_URL}/health`).catch(() => {});
     const chatHistory = (() => {
       try {
         return JSON.parse(sessionStorage.getItem(STORAGE_KEY) || "[]");
@@ -767,14 +769,29 @@
       const botBubble = appendMessage("assistant", "", true);
 
       try {
-        const res = await fetch(`${API_URL}/chat`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ message, history: chatHistory }),
-        });
+        const fetchWithRetry = async () => {
+          const opts = {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ message, history: chatHistory }),
+          };
+          try {
+            const first = await fetch(`${API_URL}/chat`, opts);
+            if (first.status === 502 || first.status === 503) {
+              await new Promise((r) => setTimeout(r, 3000));
+              return await fetch(`${API_URL}/chat`, opts);
+            }
+            return first;
+          } catch {
+            await new Promise((r) => setTimeout(r, 3000));
+            return await fetch(`${API_URL}/chat`, opts);
+          }
+        };
+
+        const res = await fetchWithRetry();
 
         if (!res.ok || !res.body) {
-          throw new Error(res.status === 429 ? "Too many messages. Please wait a moment." : "Failed to connect.");
+          throw new Error(res.status === 429 ? "Too many messages. Please wait a moment." : "Server is waking up. Please try again.");
         }
 
         const reader = res.body.getReader();
