@@ -657,6 +657,62 @@
       scrollToBottom();
     };
 
+    const getNextSuggestions = (q) => {
+      const lower = q.toLowerCase();
+      if (/project|chatbot|jayaswal|sales|pipeline/.test(lower)) {
+        return [
+          "What are his technical skills?",
+          "Tell me about his work experience.",
+          "How can I contact Ansh?",
+        ];
+      }
+      if (/skill|stack|tech|python|fastapi|ai/.test(lower)) {
+        return [
+          "Tell me about his key projects.",
+          "What is his work experience?",
+          "What roles is he looking for?",
+        ];
+      }
+      if (/experience|work|delix|code n grow|proxy|achievement/.test(lower)) {
+        return [
+          "Tell me about his key projects.",
+          "What is his education & CGPA?",
+          "How can I contact Ansh?",
+        ];
+      }
+      if (/contact|email|linkedin|github|hire|available|role/.test(lower)) {
+        return [
+          "Tell me about his key projects.",
+          "What are his technical skills?",
+          "What is his education & CGPA?",
+        ];
+      }
+      return [
+        "What are his technical skills?",
+        "Tell me about his key projects.",
+        "How can I contact Ansh?",
+      ];
+    };
+
+    const addFollowUpChips = (lastQuestion) => {
+      messagesEl.querySelectorAll(".asw-followup-chips").forEach((el) => el.remove());
+      const wrap = document.createElement("div");
+      wrap.className = "asw-chips asw-followup-chips";
+      for (const suggestion of getNextSuggestions(lastQuestion)) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "asw-chip";
+        btn.textContent = suggestion;
+        btn.addEventListener("click", () => {
+          wrap.remove();
+          sendMessage(suggestion);
+        });
+        wrap.appendChild(btn);
+      }
+      messagesEl.appendChild(wrap);
+      scrollToBottom();
+    };
+
     const appendMessage = (role, text = "", isTyping = false) => {
       const div = document.createElement("div");
       div.className = `asw-msg ${role === "user" ? "asw-user" : "asw-bot"}`;
@@ -843,6 +899,7 @@
         chatHistory.push({ role: "assistant", text: fullReply });
         saveHistory();
         addFeedbackButtons(message, fullReply);
+        addFollowUpChips(message);
         speakText(fullReply);
       } catch (err) {
         botBubble.classList.remove("asw-typing");
