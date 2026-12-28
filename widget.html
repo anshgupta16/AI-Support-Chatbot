@@ -14,7 +14,8 @@
     </div>
 
     <form id="asw-lead-form" class="asw-hidden">
-      <div class="asw-lead-title">Leave your details and we'll follow up:</div>
+      <div class="asw-lead-title">Connect directly or leave your details:</div>
+      <a id="asw-whatsapp-btn" href="https://wa.me/916392214743" target="_blank" rel="noopener noreferrer">💬 Chat on WhatsApp (+91 6392214743)</a>
       <input id="asw-lead-name" type="text" placeholder="Your name *" required />
       <input id="asw-lead-email" type="email" placeholder="Your email *" required />
       <textarea id="asw-lead-notes" rows="2" placeholder="How can we help?"></textarea>
@@ -255,6 +256,22 @@
     font-size: 12px;
     font-weight: 600;
     color: var(--asw-text);
+  }
+
+  #asw-whatsapp-btn {
+    display: block;
+    text-align: center;
+    background: #16a34a;
+    color: #fff;
+    text-decoration: none;
+    border-radius: 6px;
+    padding: 7px 10px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  #asw-whatsapp-btn:hover {
+    background: #15803d;
   }
 
   #asw-lead-form input,

@@ -27,7 +27,8 @@ def test_off_topic_cutoff_zero_tokens():
     with TestClient(main.app) as client:
         res = client.post("/chat", json={"message": "zzzzunrelatedwordxyz", "history": []})
         assert res.status_code == 200
-        assert "only answer questions covered in our knowledge base" in res.text
+        assert "don't have that in my knowledge base" in res.text
+        assert "wa.me/" in res.text
 
 
 def test_lead_and_csv_sanitization():

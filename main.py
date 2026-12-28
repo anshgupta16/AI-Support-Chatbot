@@ -48,6 +48,7 @@ RATE_LIMIT_WINDOW = 60  # seconds
 CACHE_TTL_SECONDS = int(os.getenv("CACHE_TTL_SECONDS", "3600"))
 LEAD_WEBHOOK_URL = os.getenv("LEAD_WEBHOOK_URL", "").strip()
 ADMIN_TOKEN = os.getenv("ADMIN_TOKEN", "").strip()
+WHATSAPP_NUMBER = os.getenv("WHATSAPP_NUMBER", "916392214743").strip()
 
 genai_client = genai.Client(api_key=GEMINI_API_KEY)
 KNOWLEDGE_CHUNKS: list[dict[str, str]] = []
@@ -321,8 +322,7 @@ def chat(req: ChatRequest, request: Request):
             )
             conn.commit()
         return static_sse_response(
-            "I can only answer questions covered in our knowledge base. "
-            "Please click 'Contact / Leave Info' if you'd like our team to help directly.",
+            f"I don't have that in my knowledge base. You can message Ansh directly on WhatsApp: https://wa.me/{WHATSAPP_NUMBER} or leave your contact info below.",
             cached=True,
             open_lead=True,
         )

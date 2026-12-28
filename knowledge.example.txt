@@ -1,39 +1,45 @@
-# NovaCloud AI - Sample Business Knowledge Base
-# Copy this file to `knowledge.txt` and replace it with your own company, product, or portfolio details.
+## About Ansh Gupta
+- Ansh Gupta is a Software Developer and aspiring AI Engineer based in Thane, Maharashtra, India.
+- He holds a B.Sc. in Information Technology from Vedanta College, University of Mumbai, with a 9.8 CGPA and Department Rank 1.
+- He is currently pursuing an M.Sc. in Data Science at the University of Mumbai.
+- His core interests include AI-powered applications, backend development, LLM integration, RAG systems, data analytics, and business automation.
 
-## Company Overview
-NovaCloud AI provides managed cloud hosting, automated database backups, CI/CD deployments, and 24/7 uptime monitoring for startups and growing engineering teams. Founded in 2022, NovaCloud powers over 1,500 production applications worldwide.
+## Technical Skills & Stack
+- Programming Languages: Python, SQL, JavaScript, PHP.
+- Backend & Frameworks: FastAPI, REST APIs, Flask, backend application development.
+- AI & LLM: Google Gemini API, OpenAI API, Generative AI, AI Agents, RAG, Prompt Engineering, BM25 Retrieval.
+- AI Tools: Cursor AI, ChatGPT, GitHub Copilot, Google AI Studio.
+- Databases: MySQL, SQL Server, MongoDB, PostgreSQL, SQLite.
+- Data Analytics: Pandas, NumPy, Excel, Power BI, Data Cleaning, Data Transformation.
+- Automation: n8n, API Integration, Workflow Automation, JSON.
+- DevOps & Tools: Docker, Git, GitHub, pytest, VS Code, Jupyter Notebook.
+- Web Technologies: HTML, CSS, JavaScript.
 
-## Pricing & Plans
-- **Starter Plan ($29/month):** Includes 1 web application, 25 GB NVMe SSD storage, daily automated backups (7-day retention), free SSL, and email support.
-- **Growth Plan ($79/month):** Includes up to 5 web applications, 100 GB NVMe SSD storage, hourly backups (30-day retention), custom domains, staging environments, and priority chat support.
-- **Enterprise Plan (Custom, starting at $299/month):** Includes unlimited applications, dedicated VPC, 99.99% uptime SLA, SSO/SAML, audit logs, and a dedicated solutions engineer.
-- **Free Trial & Discounts:** All paid plans include a 14-day free trial with no credit card required. Annual billing saves 20%. Registered nonprofits and students receive a 30% discount.
+## Featured Projects
+- AI Support Chatbot Widget: Built an AI-powered website chatbot using Python, FastAPI, Google Gemini API, SQLite, HTML, CSS, and JavaScript. Features include SSE streaming, BM25-based RAG retrieval, 0-token optimization for eligible responses, voice input/output, an /admin analytics dashboard, Docker deployment, and pytest testing. Live demo: https://anshgupta16.github.io/AI-Support-Chatbot/demo.html
+- Sales Performance Analysis Pipeline & Dashboard: Developed a data analysis pipeline using Python, Pandas, NumPy, SQL, and Power BI. Built interactive dashboards covering sales KPIs, product performance, regional trends, and customer patterns.
+- Jayaswal Community Matrimony Platform: Developed a responsive PHP and MySQL-based platform with user registration, profile management, matchmaking, and dynamic content (https://www.jayasawal.com/).
 
-## Key Features & Integrations
-- **Supported Stacks:** Python (FastAPI, Django, Flask), Node.js (Next.js, Express), Go, Docker, PostgreSQL, Redis, and static sites.
-- **Git Deployments:** Automatic zero-downtime deployments on every push to `main` via GitHub or GitLab.
-- **Monitoring & Alerts:** Real-time CPU, memory, and latency metrics with instant alerts via Slack, Discord, Email, or PagerDuty.
-- **REST API & Webhooks:** Manage deployments, scale instances, and trigger rollbacks programmatically using API tokens.
+## Experience & Achievements
+- Software Developer | Delix Net Solutions | September 2026 – Present: Works on software applications, backend logic, databases, APIs, troubleshooting, and business automation.
+- AI & Robotics Developer / Trainer | Code N Grow | June 2026 – September 2026: Developed and demonstrated practical robotics, Arduino, sensor, automation, and AI projects.
+- Technical Data Analyst | Proxy Serve | January 2025 – January 2026: Worked on data collection, cleaning, SQL analysis, Excel reporting, Power BI dashboards, and web development.
+- Freelance Web Developer & Graphic Designer | Cloud Code Infor | November 2024 – January 2026: Worked on client websites, website management, and digital creative projects.
+- Academic Achievement: Department Rank 1 in TY B.Sc. IT with 9.8 CGPA.
+- Competition Achievement: Third Prize in an Intercollegiate IT Project Competition.
+- Leadership: Vice President, Cyber Unity Club, Vedanta College.
 
-## Onboarding & Getting Started
-1. Sign up at https://novacloud.example.com/signup and connect your GitHub repository.
-2. Select your runtime or Dockerfile and add your environment variables in the dashboard.
-3. Click **Deploy** — your app goes live on HTTPS in under 90 seconds.
+## Availability & Target Roles
+- Target Roles: AI Engineer, Junior AI Developer, Python Developer, Backend Developer, AI Automation Developer, Data Analyst, and Junior Data Engineer.
+- Interested in opportunities involving Python, FastAPI, REST APIs, LLM integration, RAG, AI agents, SQL, and workflow automation.
+- Open to entry-level and junior technical opportunities where he can contribute to real-world projects and develop practical engineering skills.
+- Work Preference: Remote, hybrid, or onsite opportunities. Preferred geographical area: Mumbai and surrounding regions.
+- Availability: Currently employed as a Software Developer. Notice period and joining availability should be confirmed.
 
-## Troubleshooting & Common FAQs
-- **Can I upgrade or downgrade anytime?** Yes, plan changes take effect immediately and billing is prorated.
-- **What happens if my app exceeds bandwidth limits?** You receive an email alert at 80% and 100% usage; extra bandwidth is billed at $0.05/GB with no sudden downtime.
-- **Do you support custom domains?** Yes, all plans support custom domains with automatic Let's Encrypt SSL renewal.
-- **My build failed — how do I debug it?** Open **Deployments → Build Logs** in your dashboard to inspect the full stdout/stderr output, or contact support with your Deployment ID.
-
-## Support Hours & Contact
-- **AI Support Assistant:** Available 24/7 in this chat widget.
-- **Human Support Team:** Monday to Friday, 9:00 AM – 6:00 PM IST.
-- **Email:** support@novacloud.example.com
-- **Enterprise Emergency Hotline:** 24/7 direct Slack channel and phone escalation for Enterprise customers.
-
-## Refund, Cancellation & Security Policy
-- **Cancellation:** Cancel anytime from **Billing → Subscription** with zero cancellation fees.
-- **Refunds:** Full 30-day money-back guarantee on all new Starter and Growth subscriptions.
-- **Security & Compliance:** SOC 2 Type II certified, GDPR compliant, AES-256 encryption at rest, TLS 1.3 in transit, and geographically redundant backup storage.
+## Contact & Links
+- Name: Ansh Gupta
+- Professional Email: anshgupta5151@gmail.com
+- LinkedIn: https://www.linkedin.com/in/anshgupta369/
+- GitHub: https://github.com/anshgupta16
+- AI Chatbot Live Demo: https://anshgupta16.github.io/AI-Support-Chatbot/demo.html
+- Project Website: https://www.jayasawal.com/
