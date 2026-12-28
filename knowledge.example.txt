@@ -15,10 +15,15 @@
 - DevOps & Tools: Docker, Git, GitHub, pytest, VS Code, Jupyter Notebook.
 - Web Technologies: HTML, CSS, JavaScript.
 
-## Featured Projects
-- AI Support Chatbot Widget: Built an AI-powered website chatbot using Python, FastAPI, Google Gemini API, SQLite, HTML, CSS, and JavaScript. Features include SSE streaming, BM25-based RAG retrieval, 0-token optimization for eligible responses, voice input/output, an /admin analytics dashboard, Docker deployment, and pytest testing. Live demo: https://anshgupta16.github.io/AI-Support-Chatbot/demo.html
-- Sales Performance Analysis Pipeline & Dashboard: Developed a data analysis pipeline using Python, Pandas, NumPy, SQL, and Power BI. Built interactive dashboards covering sales KPIs, product performance, regional trends, and customer patterns.
-- Jayaswal Community Matrimony Platform: Developed a responsive PHP and MySQL-based platform with user registration, profile management, matchmaking, and dynamic content (https://www.jayasawal.com/).
+## Featured Projects & Software
+- AI Support Chatbot Widget: Built an AI-powered website chatbot using Python, FastAPI, Google Gemini API, SQLite, HTML, CSS, and JavaScript. Features include SSE streaming, BM25-based RAG retrieval, 0-token optimization, voice input/output, an /admin analytics dashboard, Docker deployment, and pytest testing. Live demo: https://anshgupta16.github.io/AI-Support-Chatbot/demo.html
+- Sales Performance Analysis Pipeline & Dashboard: Developed a data analysis pipeline using Python, Pandas, NumPy, SQL, and Power BI covering sales KPIs, product performance, regional trends, and customer patterns.
+- Email Marketing Software: Built custom email marketing and campaign automation software for managing subscriber lists, automated email workflows, and outreach campaigns.
+
+## Client Websites & Web Platforms
+- Jayaswal: An integrated platform featuring Matrimony, Business Publishing, Job Listings, and DigiLocker Integration. Website: https://www.jayasawal.com/
+- Raykraft: A modern business website showcasing its products, services, brand identity, and offerings with a clean, responsive design. Website: https://raykraft.in/
+- Make It Abroad: A professional overseas education platform featuring study-abroad guidance, university information, and student support services. Website: https://www.makeitabroad.in/
 
 ## Experience & Achievements
 - Software Developer | Delix Net Solutions | September 2026 – Present: Works on software applications, backend logic, databases, APIs, troubleshooting, and business automation.
